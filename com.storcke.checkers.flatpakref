@@ -1,5 +1,5 @@
 [Flatpak Ref]
-Name=com.storcke.checkers
+Name=io.github.storcke64.checkers
 Branch=master
 Title=Royal Heirloom Checkers
 IsRuntime=false
