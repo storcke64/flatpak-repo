@@ -1,0 +1,7 @@
+[Flatpak Ref]
+Name=io.github.storcke64.easyrename
+Branch=master
+Title=Easy Rename
+IsRuntime=false
+Url=https://storcke64.github.io/flatpak-repo/
+SuggestRemoteName=storcke

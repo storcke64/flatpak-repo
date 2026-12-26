@@ -1,0 +1,7 @@
+[Flatpak Ref]
+Name=io.github.storcke64.zsnow
+Branch=master
+Title=Zsnow
+IsRuntime=false
+Url=https://storcke64.github.io/flatpak-repo/
+SuggestRemoteName=storcke

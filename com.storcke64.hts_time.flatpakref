@@ -1,0 +1,7 @@
+[Flatpak Ref]
+Name=com.storcke64.hts_time
+Branch=master
+Title=HTS Time System
+IsRuntime=false
+Url=https://storcke64.github.io/flatpak-repo/
+SuggestRemoteName=storcke
