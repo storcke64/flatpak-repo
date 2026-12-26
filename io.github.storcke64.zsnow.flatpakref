@@ -5,3 +5,4 @@ Title=Zsnow
 IsRuntime=false
 Url=https://storcke64.github.io/flatpak-repo/
 SuggestRemoteName=storcke
+RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
