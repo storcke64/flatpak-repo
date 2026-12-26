@@ -1,0 +1,25 @@
+[Application]
+name=io.github.storcke64.zsnow
+runtime=org.gnome.Platform/x86_64/51
+sdk=org.gnome.Sdk/x86_64/51
+command=zsnow
+
+[Context]
+shared=ipc;
+sockets=x11;wayland;fallback-x11;
+devices=dri;
+filesystems=xdg-config/zsnow;
+
+[Session Bus Policy]
+org.freedesktop.Flatpak=talk
+
+[Environment]
+NO_AT_BRIDGE=1
+
+[Extension io.github.storcke64.zsnow.Debug]
+directory=lib/debug
+autodelete=true
+no-autodownload=true
+
+[Build]
+built-extensions=io.github.storcke64.zsnow.Debug;

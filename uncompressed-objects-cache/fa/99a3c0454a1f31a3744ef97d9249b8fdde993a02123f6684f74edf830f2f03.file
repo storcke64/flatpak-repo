@@ -1,0 +1,122 @@
+#!/usr/bin/env bash
+# ZSnoW profile supervisor: applies host ~/.config/zsnow/profile.json to the Wayland zsnow overlay
+set -euo pipefail
+
+HOST_CFG_DIR="${HOME}/.config/zsnow"
+HOST_CACHE_DIR="${HOME}/.cache/zsnow"
+PROFILE="${HOST_CFG_DIR}/profile.json"
+PIDFILE="${HOST_CFG_DIR}/zsnow.pid"
+LOGFILE="${HOST_CACHE_DIR}/zsnow.log"
+APP_ID="io.github.storcke64.zsnow"
+
+mkdir -p "$HOST_CFG_DIR" "$HOST_CACHE_DIR"
+
+run_host() {
+  if [ -f "/.flatpak-info" ] && command -v flatpak-spawn >/dev/null 2>&1; then
+    flatpak-spawn --host "$@"
+  else
+    "$@"
+  fi
+}
+
+stop_zsnow() {
+  if [ -f "$PIDFILE" ]; then
+    old_pid="$(cat "$PIDFILE" 2>/dev/null || true)"
+    if [ -n "${old_pid:-}" ]; then
+      run_host kill "$old_pid" 2>/dev/null || true
+    fi
+    rm -f "$PIDFILE"
+  fi
+  run_host pkill -x zsnow 2>/dev/null || true
+}
+
+case "${1:-apply}" in
+  stop)
+    stop_zsnow
+    exit 0
+    ;;
+  apply)
+    if [ ! -f "$PROFILE" ]; then
+      echo "Missing profile: $PROFILE" >&2
+      exit 1
+    fi
+    mapfile -t vals < <(python3 - "$PROFILE" <<'PY'
+import json, re, sys
+with open(sys.argv[1], "r", encoding="utf-8") as f:
+    d = json.load(f)
+ptype = d.get("type", "snow")
+if ptype not in ("snow", "rain"):
+    ptype = "snow"
+layer = d.get("layer", "background")
+if layer not in ("background", "bottom", "top", "overlay"):
+    layer = "background"
+particles = max(0, int(d.get("particles", 200)))
+speed = float(d.get("speed", 1.0))
+if not (speed > 0):
+    speed = 1.0
+scale = max(1, int(d.get("scale", 1)))
+snow_height = max(0, int(d.get("snow_height", 0)))
+scenery = "1" if d.get("scenery", False) else "0"
+scenery_count = max(0, int(d.get("scenery_count", 10)))
+scenery_fill = max(0, min(100, int(d.get("scenery_fill", 30))))
+scenery_scale = max(0.1, float(d.get("scenery_scale", 1.0)))
+scenery_overlap = "1" if d.get("scenery_overlap", True) else "0"
+scenery_snow_height = max(0.0, float(d.get("scenery_snow_height", 48.0)))
+color = re.sub(r"[^0-9A-Fa-f]", "", str(d.get("color", "FFFFFF"))).upper()[:6].ljust(6, "F")
+ignore = str(d.get("ignore", "")).strip()
+for v in (
+    ptype, layer, str(particles), f"{speed:.2f}", str(scale), str(snow_height),
+    scenery, str(scenery_count), str(scenery_fill), f"{scenery_scale:.2f}",
+    scenery_overlap, f"{scenery_snow_height:.1f}", color, ignore
+):
+    print(v)
+PY
+)
+    ptype="${vals[0]}"
+    layer="${vals[1]}"
+    particles="${vals[2]}"
+    speed="${vals[3]}"
+    scale="${vals[4]}"
+    snow_height="${vals[5]}"
+    scenery="${vals[6]}"
+    scenery_count="${vals[7]}"
+    scenery_fill="${vals[8]}"
+    scenery_scale="${vals[9]}"
+    scenery_overlap="${vals[10]}"
+    scenery_snow_height="${vals[11]}"
+    color="${vals[12]}"
+    ignore="${vals[13]}"
+
+    stop_zsnow
+    args=(
+      --type "$ptype"
+      --layer "$layer"
+      --particles "$particles"
+      --speed "$speed"
+      --scale "$scale"
+      --snow-height "$snow_height"
+      --color "$color"
+    )
+    if [ "$scenery" = "1" ]; then
+      args+=(
+        --scenery
+        --scenery-count "$scenery_count"
+        --scenery-fill "$scenery_fill"
+        --scenery-scale "$scenery_scale"
+        --scenery-snow-height "$scenery_snow_height"
+      )
+      if [ "$scenery_overlap" = "1" ]; then
+        args+=(--scenery-overlap)
+      fi
+    fi
+    if [ -n "$ignore" ]; then
+      args+=(--ignore "$ignore")
+    fi
+
+    run_host bash -c 'mkdir -p "$(dirname "$2")" && nohup flatpak run --command=zsnow "$1" "${@:4}" >>"$2" 2>&1 </dev/null & echo $! >"$3"' _ "$APP_ID" "$LOGFILE" "$PIDFILE" "${args[@]}"
+    ;;
+  *)
+    echo "Usage: $0 {apply|stop}" >&2
+    exit 2
+    ;;
+esac
