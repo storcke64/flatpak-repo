@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.storcke.checkers</id>
+  <name>Royal Heirloom Checkers</name>
+  <summary>Classic checkers game for the Linux desktop</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <description>
+    <p>A classic, beautifully crafted checkers game designed for the Linux desktop.</p>
+  </description>
+  <launchable type="desktop-id">com.storcke.checkers.desktop</launchable>
+  <url type="homepage">https://github.com/storcke64/checkers</url>
+</component>
