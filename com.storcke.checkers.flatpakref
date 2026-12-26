@@ -6,3 +6,4 @@ IsRuntime=false
 Url=https://storcke64.github.io/flatpak-repo/
 SuggestRemoteName=storcke
 RuntimeRepo=https://dl.flathub.org/repo/flathub.flatpakrepo
+Icon=https://raw.githubusercontent.com/storcke64/checkers/v1.0.0/io.github.storcke64.checkers.png
