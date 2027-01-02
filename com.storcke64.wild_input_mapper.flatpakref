@@ -1,0 +1,6 @@
+[Flatpak Ref]
+Title=Wild Input Mapper
+Name=com.storcke64.wild_input_mapper
+Branch=master
+Url=https://storcke64.github.io/flatpak-repo/
+IsRuntime=false
